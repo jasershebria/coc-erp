@@ -1,0 +1,21 @@
+@use '@fontsource/inter/400.css' as inter400;
+@use '@fontsource/inter/500.css' as inter500;
+@use '@fontsource/inter/600.css' as inter600;
+@use '@fontsource/inter/700.css' as inter700;
+@use '@angular/cdk/overlay-prebuilt.css';
+@use './styles/variables';
+@use './styles/typography';
+@use './styles/layout';
+@use './styles/components';
+@use './styles/motion';
+// Almarai declares too little room below the baseline: inputs clip there and hide the dots of ي.
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/almarai-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/almarai-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 500 700; font-display: swap; src: url('/fonts/almarai-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 500 700; font-display: swap; src: url('/fonts/almarai-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 800 900; font-display: swap; src: url('/fonts/almarai-arabic-800-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Almarai'; ascent-override: 104%; descent-override: 48%; line-gap-override: 0%; font-style: normal; font-weight: 800 900; font-display: swap; src: url('/fonts/almarai-latin-800-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+.menu { min-width: 180px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
+.menu button, .menu a { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; color: var(--text-2); text-align: start; }
+.menu button:hover, .menu a:hover { background: var(--surface-2); color: var(--text); }
+.menu .danger { color: var(--danger); }

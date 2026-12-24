@@ -1,0 +1,27 @@
+// Design tokens. Brand and status colours come from the existing Django application.
+:root {
+  --bg: #e8edf3; --surface: #f6f8fa; --surface-2: #edf1f6; --border: #dae1ea; --border-strong: #cbd5e1;
+  --text: #1f2937; --text-2: #475569; --muted: #5f6975;
+  --primary: #0078d4; --primary-2: #005a9e; --primary-hover: #006cbf; --primary-soft: #e5f2fc; --on-primary: #fff;
+  --info: #00807e; --info-soft: #e3f6f5; --warn: #b45f06; --warn-soft: #fef3e2;
+  --danger: #d13438; --danger-soft: #fdeced; --violet: #7c4fd0; --violet-soft: #f1ecfd;
+  --ok: #00803a; --ok-soft: #e6f6ec;
+  --chart-1: #0078d4; --chart-2: #e08a00; --chart-3: #00918a; --chart-4: #8b5cf6;
+  color-scheme: light;
+  --radius: 14px; --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(15 40 70 / .04), 0 4px 14px rgb(15 40 70 / .05);
+  --shadow-hover: 0 4px 8px rgb(15 40 70 / .06), 0 14px 30px rgb(15 40 70 / .10);
+  --shadow-pop: 0 12px 36px rgb(15 40 70 / .18);
+  --sidebar-w: 280px; --sidebar-w-min: 76px; --topbar-h: 64px;
+}
+:root[data-theme='dark'] {
+  --bg: #0f141c; --surface: #171e29; --surface-2: #1c2431; --border: #273142; --border-strong: #35425a;
+  --text: #e8edf5; --text-2: #bac4d3; --muted: #8b97a9;
+  --primary: #4aa8ef; --primary-2: #1b86d8; --primary-hover: #6ab8f3; --primary-soft: #12314d; --on-primary: #06192a;
+  --info: #3cc9c6; --info-soft: #0f3231; --warn: #f5ad4a; --warn-soft: #3a2a12;
+  --danger: #f37b7e; --danger-soft: #3b1c1f; --violet: #b69cf5; --violet-soft: #2a2247;
+  --ok: #46c87e; --ok-soft: #12331f;
+  --chart-1: #2f93e0; --chart-2: #c98514; --chart-3: #14a39c; --chart-4: #9575ea;
+  color-scheme: dark;
+  --shadow: none; --shadow-hover: 0 10px 24px rgb(0 0 0 / .35); --shadow-pop: 0 12px 36px rgb(0 0 0 / .55);
+}

@@ -1,0 +1,91 @@
+<div class="stack">
+  <app-page-header [heading]="title()" [description]="['أدخل تفاصيل القيد المحاسبي مع إمكانية رفع المستندات المرفقة', 'Enter the entry and attach supporting documents']" [crumbs]="crumbs()" [actions]="actions()" />
+
+  <section class="card">
+    <div class="card-head"><h2>{{ ['بيانات القيد الأساسية', 'Entry details'] | tr }}</h2></div>
+    <div class="card-body"><app-fields [fields]="headerFields()" [(values)]="values" [showErrors]="submitted()" /></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>{{ ['سطور القيد المحاسبي', 'Entry lines'] | tr }} <span class="muted small">({{ lines().length }})</span></h2>
+      <div class="row">
+        @if (entry()) { <button type="button" class="btn" (click)="recalc()"><app-icon name="refresh" />{{ ['إعادة حساب الإجماليات', 'Recalculate'] | tr }}</button> }
+        <button type="button" class="btn primary" (click)="addLine()"><app-icon name="plus" />{{ ['إضافة سطر جديد', 'Add line'] | tr }}</button>
+      </div>
+    </div>
+    @if (lines().length) {
+      <div class="table-wrap">
+        <table class="table lines">
+          <colgroup><col class="c-no" /><col class="c-acc" /><col class="c-sub" /><col class="c-amt" /><col class="c-amt" /><col class="c-br" /><col class="c-br" /><col /><col class="c-act" /></colgroup>
+          <thead>
+            <tr>
+              <th class="mid">#</th><th>{{ ['الحساب الرئيسي', 'Main account'] | tr }}</th><th>{{ ['الحساب الفرعي', 'Sub-account'] | tr }}</th><th class="mid">{{ ['مدين', 'Debit'] | tr }}</th><th class="mid">{{ ['دائن', 'Credit'] | tr }}</th>
+              <th>{{ ['الفرع', 'Branch'] | tr }}</th><th>{{ ['فرع تابع', 'Sub-branch'] | tr }}</th><th>{{ ['ملاحظة', 'Note'] | tr }}</th><th class="mid"><span class="sr">{{ ['إجراءات', 'Actions'] | tr }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of lines(); track l.id; let i = $index) {
+              <tr>
+                <td class="mid muted">{{ i + 1 }}</td>
+                <td class="acc"><app-select [options]="mainOptions" [ngModel]="l.account" (ngModelChange)="patch(l.id, { account: $event, sub: '' })" [ariaLabel]="['الحساب الرئيسي', 'Main account'] | tr" /></td>
+                <td class="acc"><app-select [options]="subOptions(l.account)" [ngModel]="l.sub" (ngModelChange)="patch(l.id, { sub: $event })" [ariaLabel]="['الحساب الفرعي', 'Sub-account'] | tr" /></td>
+                <td><input class="control amt" type="number" min="0" step="0.01" placeholder="0.00" [ngModel]="l.debit" (ngModelChange)="patch(l.id, { debit: $event, credit: $event ? null : l.credit })" [attr.aria-label]="['مدين', 'Debit'] | tr" /></td>
+                <td><input class="control amt" type="number" min="0" step="0.01" placeholder="0.00" [ngModel]="l.credit" (ngModelChange)="patch(l.id, { credit: $event, debit: $event ? null : l.debit })" [attr.aria-label]="['دائن', 'Credit'] | tr" /></td>
+                <td><app-select [options]="branches" [ngModel]="l.branch" (ngModelChange)="patch(l.id, { branch: $event })" [ariaLabel]="['الفرع', 'Branch'] | tr" /></td>
+                <td><app-select [options]="noSub" [ngModel]="l.subBranch" (ngModelChange)="patch(l.id, { subBranch: $event })" [ariaLabel]="['فرع تابع', 'Sub-branch'] | tr" /></td>
+                <td><input class="control" [ngModel]="l.note" (ngModelChange)="patch(l.id, { note: $event })" [attr.aria-label]="['ملاحظة', 'Note'] | tr" /></td>
+                <td class="mid"><button type="button" class="btn icon danger" (click)="removeLine(l.id)" [attr.aria-label]="['حذف السطر', 'Remove line'] | tr"><app-icon name="trash" /></button></td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3">{{ ['الإجمالي (جنيه مصري)', 'Total (EGP)'] | tr }}</td>
+              <td class="mid total">{{ money(debit()) }}</td>
+              <td class="mid total">{{ money(credit()) }}</td>
+              <td colspan="4">
+                <span class="state" [class.ok]="balanced()">
+                  <app-icon [name]="balanced() ? 'checkCircle' : 'alert'" [size]="16" />
+                  {{ (balanced() ? ['القيد متوازن', 'Balanced'] : ['غير متوازن', 'Unbalanced']) | tr }}
+                  @if (diff()) { <span>· {{ ['الفرق', 'Difference'] | tr }} {{ money(abs(diff())) }}</span> }
+                </span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else {
+      <app-empty [message]="['ابدأ بإضافة سطور القيد', 'Start by adding entry lines']">
+        <button type="button" class="btn" (click)="addLine()">{{ ['إضافة السطر الأول', 'Add the first line'] | tr }}</button>
+      </app-empty>
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>{{ ['المستندات المرفقة', 'Attachments'] | tr }} <span class="muted small">({{ docs().length }})</span></h2>
+      <div class="row">
+        <label class="btn"><app-icon name="upload" />{{ ['تحميل ملفات متعددة', 'Upload several files'] | tr }}<input #multi type="file" multiple hidden (change)="addFiles(multi)" /></label>
+        <button type="button" class="btn" (click)="addDoc()"><app-icon name="paperclip" />{{ ['إضافة مستند', 'Add document'] | tr }}</button>
+      </div>
+    </div>
+    <div class="card-body">
+      @for (d of docs(); track d.id) {
+        <div class="doc">
+          <label>{{ ['اختيار الملف', 'Choose file'] | tr }}<input class="control" type="file" />@if (d.file) { <small class="muted">{{ d.file }}</small> }</label>
+          <label>{{ ['اسم المستند', 'Document name'] | tr }}<input class="control" [(ngModel)]="d.name" /></label>
+          <label>{{ ['الوصف', 'Description'] | tr }}<input class="control" [(ngModel)]="d.description" /></label>
+          <button type="button" class="btn icon danger" (click)="removeDoc(d.id)" [attr.aria-label]="['حذف المستند', 'Remove document'] | tr"><app-icon name="x" /></button>
+        </div>
+      } @empty {
+        <span class="muted small">{{ ['أنواع الملفات المدعومة: PDF، صور، نصوص، ملفات مضغوطة', 'Supported: PDF, images, text, archives'] | tr }}</span>
+      }
+    </div>
+  </section>
+
+  <div class="row form-actions">
+    <button type="button" class="btn primary" (click)="save()"><app-icon name="check" />{{ (entry() ? ['حفظ التعديلات', 'Save changes'] : ['حفظ القيد', 'Save entry']) | tr }}</button>
+    <button type="button" class="btn" (click)="reset()">{{ ['إعادة تعيين', 'Reset'] | tr }}</button>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+// Motion: page cross-fade on navigation, then a short staggered entrance of the page blocks.
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes leave { to { opacity: 0; transform: translateY(-6px); } }
+
+main { view-transition-name: page; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(page) { animation: leave .14s ease-in both; }
+::view-transition-new(page) { animation: fade .22s .08s ease-out both; }
+
+main .stack > * { animation: rise .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+main .stack > :nth-child(2) { animation-delay: .06s; }
+main .stack > :nth-child(3) { animation-delay: .12s; }
+main .stack > :nth-child(4) { animation-delay: .18s; }
+main .stack > :nth-child(n + 5) { animation-delay: .24s; }
+.table tbody tr { animation: fade .35s ease-out backwards; }
+.table tbody tr:nth-child(2) { animation-delay: .03s; }
+.table tbody tr:nth-child(3) { animation-delay: .06s; }
+.table tbody tr:nth-child(4) { animation-delay: .09s; }
+.table tbody tr:nth-child(n + 5) { animation-delay: .12s; }
+.menu, .dialog { animation: pop .18s ease-out; }
+.overlay, .scrim { animation: fade .18s ease-out; }
+.toast { animation: rise .25s ease-out; }
+
+.btn, .control, .item, .card, .menu a, .menu button, .tabs button { transition: background-color .18s, border-color .18s, color .18s, box-shadow .22s, transform .18s, filter .18s; }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}

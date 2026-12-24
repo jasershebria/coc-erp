@@ -1,0 +1,118 @@
+@let c = config();
+<div class="stack">
+  <app-page-header [heading]="c.title" [description]="c.desc" [crumbs]="c.crumbs ?? []" [actions]="c.actions ?? []" [csvData]="csv" />
+
+  @for (n of c.notices; track $index) {
+    <div class="notice" [class]="n.kind">
+      <app-icon [name]="n.kind === 'ok' ? 'checkCircle' : 'alert'" />
+      <div>@if (n.title) { <b>{{ n.title | tr }}</b> }<ul>@for (l of n.lines; track $index) { <li>{{ l | tr }}</li> }</ul></div>
+    </div>
+  }
+
+  @if (c.filters) {
+    <form class="card no-print" (submit)="$event.preventDefault(); apply()">
+      <div class="filter-bar">
+        @if (sections().length) {
+          <label class="search">
+            <app-icon name="search" />
+            <input class="control" type="search" name="q" autocomplete="off" [value]="query()" (input)="query.set($any($event.target).value)"
+              [placeholder]="searchHint() | tr" [attr.aria-label]="['بحث', 'Search'] | tr" />
+          </label>
+        }
+        @if (panelFields().length) {
+          <button type="button" class="btn" [class.on]="filtersOpen()" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+            <app-icon name="filter" />{{ ['تصفية متقدمة', 'Advanced filter'] | tr }}
+            @if (activeCount()) { <span class="count num">{{ activeCount() }}</span> }
+          </button>
+        }
+      </div>
+      @if (filtersOpen()) {
+      <div class="card-body filters open">
+        <app-fields [fields]="panelFields()" [(values)]="draft" />
+        <div class="row form-actions">
+          <button type="submit" class="btn primary"><app-icon name="filter" />{{ c.applyLabel ?? ['تصفية', 'Filter'] | tr }}</button>
+          <button type="button" class="btn" (click)="clear()">{{ ['إعادة تعيين', 'Reset'] | tr }}</button>
+        </div>
+      </div>
+      }
+    </form>
+  }
+
+  @if (c.stats) { <app-stats [items]="c.stats" /> }
+
+  @for (i of c.info; track $index) {
+    <section class="card">
+      <div class="card-head"><h2>{{ i.title | tr }}</h2></div>
+      <dl class="card-body kv">
+        @for (it of i.items; track $index) {
+          <div><dt>{{ it.label | tr }}</dt><dd>@if (it.type === 'status') { <app-badge [status]="$any(it.value)" /> } @else { <span [class.num]="it.type === 'num'">{{ it.value | tr }}</span> }</dd></div>
+        }
+      </dl>
+    </section>
+  }
+
+  @if (c.chart; as ch) {
+    <section class="card">
+      <div class="card-head"><h2>{{ ch.title | tr }}</h2></div>
+      <div class="card-body"><app-bar-chart [series]="ch.series" [legend]="ch.legend ?? null" /></div>
+    </section>
+  }
+
+  @if (c.tabs) {
+    <div class="tabs card" role="tablist">
+      @for (t of c.tabs; track t.key) {
+        <button type="button" role="tab" [attr.aria-selected]="tab() === t.key" [class.on]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label | tr }}</button>
+      }
+    </div>
+  }
+
+  @for (v of visible(); track v.index) {
+    <section class="card">
+      @if (v.s.title || v.s.bulk) {
+        <div class="card-head">
+          <h2>{{ v.s.title | tr }} <span class="muted small">({{ v.rows.length }})</span></h2>
+          @if (v.s.bulk) {
+            <div class="row no-print">
+              @for (b of v.s.bulk; track $index) {
+                <button type="button" class="btn" [class.danger]="b.danger" [disabled]="!selected(v.index).size" (click)="bulk(v.index, v.s, b)">{{ b.label | tr }} ({{ selected(v.index).size }})</button>
+              }
+            </div>
+          }
+        </div>
+      }
+      <app-data-table [columns]="v.s.columns" [rows]="v.rows" [rowActions]="v.s.rowActions ?? []" [selectable]="!!v.s.selectable"
+        [selected]="selected(v.index)" (selectedChange)="select(v.index, $event)" [rowChange]="changeRow(v.index)" [emptyMessage]="v.s.empty ?? ['لا توجد نتائج مطابقة', 'No matching results']" />
+    </section>
+  }
+
+  @if (c.form; as f) {
+    <div [class.with-aside]="c.aside">
+      <form class="stack" novalidate (submit)="$event.preventDefault(); submit()">
+        @for (b of f.blocks; track $index) {
+          <section class="card">
+            @if (b.title) { <div class="card-head"><h2>{{ b.title | tr }}</h2></div> }
+            <div class="card-body"><app-fields [fields]="b.fields" [(values)]="formValues" [showErrors]="submitted()" /></div>
+          </section>
+        }
+        @if (previewing()) {
+          <section class="card">
+            <div class="card-head"><h2>{{ ['معاينة', 'Preview'] | tr }}</h2></div>
+            <dl class="card-body kv">@for (p of previewItems(); track $index) { <div><dt>{{ p.label | tr }}</dt><dd>{{ p.value | tr }}</dd></div> }</dl>
+          </section>
+        }
+        <div class="row form-actions">
+          <button type="submit" class="btn" [class.primary]="f.submit.kind !== 'danger'" [class.danger]="f.submit.kind === 'danger'"><app-icon [name]="f.submit.icon ?? 'check'" />{{ f.submit.label | tr }}</button>
+          @if (f.reset) { <button type="button" class="btn" (click)="reset()">{{ ['إعادة تعيين', 'Reset'] | tr }}</button> }
+          @if (f.preview) { <button type="button" class="btn" (click)="previewing.set(!previewing())"><app-icon name="eye" />{{ ['معاينة', 'Preview'] | tr }}</button> }
+        </div>
+      </form>
+      @if (c.aside) {
+        <aside class="stack">
+          @for (n of c.aside; track $index) {
+            <div class="notice" [class]="n.kind"><div>@if (n.title) { <b>{{ n.title | tr }}</b> }<ul>@for (l of n.lines; track $index) { <li>{{ l | tr }}</li> }</ul></div></div>
+          }
+        </aside>
+      }
+    </div>
+  }
+</div>
