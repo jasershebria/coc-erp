@@ -12,7 +12,7 @@ import { TrPipe, Ui } from '../../core/i18n';
   template: `
     <main>
       <aside>
-        <img src="/img/logo.jpg" alt="" />
+        <img src="img/logo.jpg" alt="" />
         <h1>{{ ['الغرفة التجارية المصرية بالاسكندرية', 'Alexandria Chamber of Commerce'] | tr }}</h1>
         <p>{{ ['نظام إدارة الموارد: الحسابات والمدفوعات والإيرادات والمخازن والأصول', 'Resource planning: accounting, payments, revenues, inventory and assets'] | tr }}</p>
       </aside>
